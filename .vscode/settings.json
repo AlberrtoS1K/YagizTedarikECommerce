@@ -1,0 +1,26 @@
+{
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "[!C]*/**": true,
+        "C[!a]*/**": true,
+        "Ca[!f]*/**": true,
+        "Caf[!e]*/**": true,
+        "Cafe[!S]*/**": true,
+        "CafeS[!a]*/**": true,
+        "CafeSa[!l]*/**": true,
+        "CafeSal[!v]*/**": true,
+        "CafeSalv[!a]*/**": true,
+        "CafeSalva[!d]*/**": true,
+        "CafeSalvad[!o]*/**": true,
+        "CafeSalvado[!r]*/**": true,
+        "CafeSalvador[!.]*/**": true,
+        "CafeSalvador.[!A]*/**": true,
+        "CafeSalvador.A[!p]*/**": true,
+        "CafeSalvador.Ap[!i]*/**": true
+    }
+}
