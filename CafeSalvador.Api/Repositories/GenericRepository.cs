@@ -42,5 +42,9 @@ public class GenericRepository<Model> : IGenericRepository<Model> where Model : 
     {
         appDbContext.Set<Model>().Update(model);
     }
+    public IQueryable<Model> GetQuery()
+    {
+        return appDbContext.Set<Model>().AsNoTracking();
+    }
 
 }

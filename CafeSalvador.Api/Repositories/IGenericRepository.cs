@@ -11,4 +11,5 @@ public interface IGenericRepository<Model> where Model : class
     public void Update(Model model);
     public void Delete(Model model);
     public Task<int> SaveChangesAsync();
+    IQueryable<Model> GetQuery();
 }

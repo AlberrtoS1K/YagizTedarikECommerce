@@ -4,6 +4,9 @@ using CafeSalvador.Api.Models.Data;
 using CafeSalvador.Api.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+
 
 namespace CafeSalvador.Api.Controllers
 {
@@ -19,23 +22,67 @@ namespace CafeSalvador.Api.Controllers
         {
             this.repository = repository;
             this.prorepository = prorepository;
+
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync([FromQuery] ProductQueryDto queryDto)
         {
-            var product = await prorepository.GetAllAsync();
-            var response = product.Select(p => new ProductResponseDto
+            if (queryDto.CategoryId.HasValue && queryDto.CategoryId.Value <= 0)
             {
-                Id = p.Id,
-                Name = p.Name,
-                Price = p.Price,
-                Description = p.Description,
-                StockQuantity = p.StockQuantity,
-                ImageUrl = p.ImageUrl,
-                CategoryId = p.CategoryId,
-                CreatedAtUtc = p.CreatedAtUtc
-            }).ToList();
+                return BadRequest("Kategori Id'si pozitif olmalidir.");
+            }
+            if ((queryDto.MinPrice.HasValue && queryDto.MinPrice.Value < 0) || (queryDto.MaxPrice.HasValue && queryDto.MaxPrice.Value < 0))
+            {
+                return BadRequest("fiyat filtreleri negatif olamaz");
+            }
+
+            if (queryDto.MinPrice.HasValue && queryDto.MaxPrice.HasValue && queryDto.MinPrice.Value > queryDto.MaxPrice.Value)
+            {
+                return BadRequest("Minimum fiyat maksimumdan buyuk olamaz.");
+            }
+
+            var query = prorepository.GetQuery();
+
+
+            if (!string.IsNullOrWhiteSpace(queryDto.Search))
+            {
+                var search = queryDto.Search.Trim();
+                query = query.Where(p => EF.Functions.ILike(p.Name, $"%{search}%"));
+            }
+
+
+            if (queryDto.CategoryId.HasValue)
+            {
+                var categoryId = queryDto.CategoryId.Value;
+                query = query.Where(p => p.CategoryId == categoryId);
+            }
+            if (queryDto.MinPrice.HasValue)
+            {
+                var minPrice = queryDto.MinPrice.Value;
+                query = query.Where(p => p.Price >= minPrice);
+            }
+
+            if (queryDto.MaxPrice.HasValue)
+            {
+                var maxPrice = queryDto.MaxPrice.Value;
+
+                query = query.Where(p => p.Price <= maxPrice);
+            }
+
+
+            var response = await query.Select(product => new ProductResponseDto
+            {
+                Id = product.Id,
+                Name = product.Name,
+                Description = product.Description,
+                Price = product.Price,
+                StockQuantity = product.StockQuantity,
+                ImageUrl = product.ImageUrl,
+                CategoryId = product.CategoryId,
+                CreatedAtUtc = product.CreatedAtUtc
+            }).ToListAsync();
+
             return Ok(response);
         }
         [HttpGet("{id:int}")]
@@ -169,5 +216,6 @@ namespace CafeSalvador.Api.Controllers
             await prorepository.SaveChangesAsync();
             return NoContent();
         }
+
     }
 }
