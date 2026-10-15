@@ -19,8 +19,8 @@
         "CafeSalvad[!o]*/**": true,
         "CafeSalvado[!r]*/**": true,
         "CafeSalvador[!.]*/**": true,
-        "CafeSalvador.[!A]*/**": true,
-        "CafeSalvador.A[!p]*/**": true,
-        "CafeSalvador.Ap[!i]*/**": true
+        "CafeSalvador.[!M]*/**": true,
+        "CafeSalvador.M[!V]*/**": true,
+        "CafeSalvador.MV[!C]*/**": true
     }
 }
