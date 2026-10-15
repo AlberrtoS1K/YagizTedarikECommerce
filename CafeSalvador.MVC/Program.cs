@@ -3,10 +3,13 @@ using CafeSalvador.MVC.Services;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
-
-builder.Services.AddHttpClient<IProductApiService, ProductApiService>(c =>
+builder.Services.AddHttpClient<ICategoryApiService, CategoryApiService>(client =>
 {
-    c.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
+});
+builder.Services.AddHttpClient<IProductApiService, ProductApiService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
 });
 
 
