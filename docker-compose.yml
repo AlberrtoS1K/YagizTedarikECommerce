@@ -1,0 +1,19 @@
+name: cafesalvador
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: cafesalvador-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: CAFESALVADOR_DB
+      POSTGRES_USER: CAFE_SALVADOR
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+    name: cafesalvador-database
