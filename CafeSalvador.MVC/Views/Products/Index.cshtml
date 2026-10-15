@@ -22,7 +22,11 @@ else
             @foreach (var product in Model)
             {
                 <tr>
-                    <td>@product.Name</td>
+                    <td>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+                            @product.Name
+                        </a>
+                    </td>
                     <td>@product.Price.ToString("N2") TL</td>
                     <td>@product.StockQuantity</td>
                 </tr>

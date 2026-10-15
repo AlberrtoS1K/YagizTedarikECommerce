@@ -1,0 +1,11 @@
+﻿@model CafeSalvador.MVC.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+<h1>@Model.Name</h1>
+<p>@Model.Description</p>
+<p><strong>Fiyat:</strong> @Model.Price</p>
+<p><strong>Stok:</strong>@Model.StockQuantity</p>
+
+<a asp-controller="Products" asp-action="Index" class="btn btn-primary"> Ürünlere dön</a>
