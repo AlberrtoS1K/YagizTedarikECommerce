@@ -1,0 +1,9 @@
+using System;
+using CafeSalvador.MVC.Models;
+
+namespace CafeSalvador.MVC.Services;
+
+public interface IAuthApiService
+{
+    Task<bool> RegisterAsync(RegisterViewModel model);
+}

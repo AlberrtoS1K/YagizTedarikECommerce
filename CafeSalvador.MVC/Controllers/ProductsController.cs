@@ -15,6 +15,7 @@ namespace CafeSalvador.MVC.Controllers
             this.categoryApiService = categoryApiService;
         }
 
+
         public async Task<IActionResult> Index([FromQuery] ProductQueryViewModel query)
         {
             if (query.CategoryId.HasValue && query.CategoryId.Value <= 0)
