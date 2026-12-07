@@ -1,0 +1,14 @@
+﻿@model CafeSalvador.MVC.Models.LoginViewModel
+<h1> Giris yap </h1>
+<form asp-controller="Account" asp-action="Login" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <label asp-for="Email"> E-posta </label>
+    <input asp-for="Email" type="email" class="form-control" />
+
+    <label asp-for="Password">Şifre</label>
+    <input asp-for="Password" type="password" class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-3">Giris Yap</button>
+
+</form>

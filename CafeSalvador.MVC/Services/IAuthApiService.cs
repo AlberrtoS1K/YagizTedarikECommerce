@@ -6,4 +6,5 @@ namespace CafeSalvador.MVC.Services;
 public interface IAuthApiService
 {
     Task<bool> RegisterAsync(RegisterViewModel model);
+    Task<string?> LoginAsync(LoginViewModel model);
 }

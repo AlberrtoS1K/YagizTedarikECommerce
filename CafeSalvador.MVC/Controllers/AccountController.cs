@@ -4,7 +4,9 @@ using System.Reflection.Metadata.Ecma335;
 using CafeSalvador.MVC.Models;
 using CafeSalvador.MVC.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 namespace CafeSalvador.MVC.Controllers;
 
 public class AccountController : Controller
@@ -39,6 +41,47 @@ public class AccountController : Controller
         TempData["SuccessMessage"] = "Kaydın başarıyla oluşturuldu.";
         return RedirectToAction(nameof(Register));
     }
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View(new LoginViewModel());
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
 
+        var token = await authApiService.LoginAsync(model);
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
+            return View(model);
+        }
+
+        var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        var identity = new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.Name, model.Email.Trim()) },
+            scheme);
+
+        var properties = new AuthenticationProperties();
+        properties.StoreTokens(new[]
+        {
+        new AuthenticationToken { Name = "access_token", Value = token }
+    });
+
+        await HttpContext.SignInAsync(scheme, new ClaimsPrincipal(identity), properties);
+
+        return RedirectToAction("Index", "Products");
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return RedirectToAction(nameof(Login));
+    }
 }
 
