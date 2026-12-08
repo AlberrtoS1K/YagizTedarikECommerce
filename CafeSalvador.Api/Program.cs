@@ -14,15 +14,15 @@ builder.Services.AddIdentityCore<AppUser>(options =>
 {
     options.User.RequireUniqueEmail = true;
     options.Password.RequiredLength = 10;
-}).AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>();
-builder.Services.AddAuthentication(IdentityConstants.BearerScheme).AddBearerToken(IdentityConstants.BearerScheme);
-builder.Services.AddAuthorization();
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<AppDbContext>()
+.AddSignInManager();
 
-builder.Services.AddIdentityCore<AppUser>(options =>
-{
-    options.User.RequireUniqueEmail = true;
-    options.Password.RequiredLength = 10;
-}).AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager();
+builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
+    .AddBearerToken(IdentityConstants.BearerScheme);
+
+builder.Services.AddAuthorization();
 var app = builder.Build();
 
 

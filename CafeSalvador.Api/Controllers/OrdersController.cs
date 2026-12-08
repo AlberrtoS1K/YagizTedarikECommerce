@@ -71,4 +71,31 @@ public class OrdersController : ControllerBase
             total = order.Items.Sum(item => item.UnitPrice * item.Quantity)
         });
     }
+    [HttpGet]
+    public async Task<IActionResult> GetMyOrders()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Unauthorized();
+
+        var orders = await db.Orders
+            .Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.CreatedAtUtc)
+            .Select(order => new
+            {
+                orderId = order.Id,
+                order.CreatedAtUtc,
+                total = order.Items.Sum(item => item.UnitPrice * item.Quantity),
+                items = order.Items.Select(item => new
+                {
+                    item.ProductId,
+                    item.ProductName,
+                    item.Quantity,
+                    item.UnitPrice,
+                    lineTotal = item.UnitPrice * item.Quantity
+                }).ToList()
+            })
+            .ToListAsync();
+
+        return Ok(orders);
+    }
 }

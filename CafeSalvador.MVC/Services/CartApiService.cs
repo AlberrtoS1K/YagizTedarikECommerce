@@ -101,4 +101,20 @@ public class CartApiService : ICartApiService
         using var response = await httpClient.SendAsync(request);
         return response.IsSuccessStatusCode;
     }
+    public async Task<List<OrderViewModel>> GetMyOrdersAsync()
+    {
+        var context = httpContextAccessor.HttpContext
+            ?? throw new InvalidOperationException("Kullanıcı oturumuna erişilemedi.");
+
+        var token = await context.GetTokenAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme, "access_token");
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "api/orders");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await httpClient.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<List<OrderViewModel>>() ?? [];
+    }
 }
