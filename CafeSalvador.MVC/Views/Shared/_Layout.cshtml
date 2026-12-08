@@ -49,6 +49,12 @@
                                 <a class="nav-link" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Cart" asp-action="Index">Sepetim</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

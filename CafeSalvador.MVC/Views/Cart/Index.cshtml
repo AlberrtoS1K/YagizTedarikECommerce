@@ -1,0 +1,53 @@
+﻿@model List<CafeSalvador.MVC.Models.CartItemViewModel>
+
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<h1>Sepetim</h1>
+@if (TempData["CartError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>Sepetin boş.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Birim fiyat</th>
+                <th>Adet</th>
+                <th>Tutar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <form asp-controller="Cart" asp-action="UpdateItem" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" required aria-label="Yeni adet"
+                                   class="form-control" style="width: 80px;" />
+                            <button type="submit" class="btn btn-outline-primary">Güncelle</button>
+                        </form>
+                        <form asp-controller="Cart" asp-action="RemoveItem" method="post" class="mt-1">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-outline-danger">Kaldır</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p><strong>Sepet toplamı: @(Model.Sum(item => item.LineTotal).ToString("N2")) TL</strong></p>
+}
+
+<a asp-controller="Products" asp-action="Index">Ürünlere dön</a>
+

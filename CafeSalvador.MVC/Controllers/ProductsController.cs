@@ -8,13 +8,14 @@ namespace CafeSalvador.MVC.Controllers
     {
         private readonly IProductApiService productApiService;
         private readonly ICategoryApiService categoryApiService;
+        private readonly ICartApiService cartApiService;
 
-        public ProductsController(IProductApiService productApiService, ICategoryApiService categoryApiService)
+        public ProductsController(IProductApiService productApiService, ICategoryApiService categoryApiService, ICartApiService cartApiService)
         {
             this.productApiService = productApiService;
             this.categoryApiService = categoryApiService;
+            this.cartApiService = cartApiService;
         }
-
 
         public async Task<IActionResult> Index([FromQuery] ProductQueryViewModel query)
         {
@@ -53,5 +54,20 @@ namespace CafeSalvador.MVC.Controllers
             }
             return View(product);
         }
+        [Microsoft.AspNetCore.Authorization.Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddToCart(int id)
+        {
+            var success = await cartApiService.AddItemAsync(id, 1);
+            if (success)
+                TempData["CartSuccess"] = "Urun sepete eklendi.";
+            else
+                TempData["CartError"] = "Urun sepete eklenemedi.";
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 }
+
+

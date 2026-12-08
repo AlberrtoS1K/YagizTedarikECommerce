@@ -1,0 +1,74 @@
+using System.Data;
+using System.Security.Claims;
+using CafeSalvador.Api.Models;
+using CafeSalvador.Api.Models.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CafeSalvador.Api.Controllers;
+
+[Authorize]
+[ApiController]
+[Route("api/orders")]
+public class OrdersController : ControllerBase
+{
+    private readonly AppDbContext db;
+
+    public OrdersController(AppDbContext db)
+    {
+        this.db = db;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Unauthorized();
+
+        await using var transaction =
+            await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var cartItems = await db.CartItems
+            .Include(item => item.Product)
+            .Where(item => item.UserId == userId)
+            .OrderBy(item => item.ProductId)
+            .ToListAsync();
+
+        if (cartItems.Count == 0)
+            return BadRequest("Sepetin boş.");
+
+        foreach (var item in cartItems)
+        {
+            if (item.Quantity < 1 || item.Quantity > item.Product.StockQuantity)
+                return BadRequest($"{item.Product.Name} için adet geçersiz veya stok yetersiz.");
+        }
+
+        var order = new Order { UserId = userId };
+
+        foreach (var item in cartItems)
+        {
+            order.Items.Add(new OrderItem
+            {
+                ProductId = item.ProductId,
+                ProductName = item.Product.Name,
+                UnitPrice = item.Product.Price,
+                Quantity = item.Quantity
+            });
+
+            item.Product.StockQuantity -= item.Quantity;
+        }
+
+        db.Orders.Add(order);
+        db.CartItems.RemoveRange(cartItems);
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Ok(new
+        {
+            orderId = order.Id,
+            total = order.Items.Sum(item => item.UnitPrice * item.Quantity)
+        });
+    }
+}
