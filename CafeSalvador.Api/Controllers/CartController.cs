@@ -74,4 +74,43 @@ public class CartController : ControllerBase
 
         return Ok(items);
     }
+    [HttpPut("items/{productId:int}")]
+    public async Task<IActionResult> UpdateItem(int productId, UpdateCartItemDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Unauthorized();
+
+        var item = await db.CartItems
+            .Include(x => x.Product)
+            .FirstOrDefaultAsync(x => x.UserId == userId && x.ProductId == productId);
+
+        if (item is null)
+            return NotFound("Ürün sepetinde bulunamadı.");
+
+        if (dto.Quantity > item.Product.StockQuantity)
+            return BadRequest("İstenen adet stok miktarını aşamaz.");
+
+        item.Quantity = dto.Quantity;
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
+    [HttpDelete("items/{productId:int}")]
+    public async Task<IActionResult> RemoveItem(int productId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+        {
+            return Unauthorized();
+        }
+        var item = await db.CartItems.FirstOrDefaultAsync(x => x.UserId == userId && x.ProductId == productId);
+        if (item is null)
+        {
+            return NotFound("Urun sepette bulunamadi.");
+        }
+        db.CartItems.Remove(item);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
 }
