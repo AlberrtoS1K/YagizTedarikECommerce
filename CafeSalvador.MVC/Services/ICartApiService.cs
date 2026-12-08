@@ -9,4 +9,5 @@ public interface ICartApiService
     Task<List<CartItemViewModel>> GetItemsAsync();
     Task<bool> UpdateItemAsync(int productId, int quantity);
     Task<bool> RemoveItemAsync(int productId);
+    Task<bool> CreateOrderAsync();
 }

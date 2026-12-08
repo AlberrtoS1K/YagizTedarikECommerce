@@ -85,4 +85,20 @@ public class CartApiService : ICartApiService
         using var response = await httpClient.SendAsync(request);
         return response.IsSuccessStatusCode;
     }
+    public async Task<bool> CreateOrderAsync()
+    {
+        var context = httpContextAccessor.HttpContext;
+        if (context is null) return false;
+
+        var token = await context.GetTokenAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme, "access_token");
+
+        if (string.IsNullOrWhiteSpace(token)) return false;
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/orders");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await httpClient.SendAsync(request);
+        return response.IsSuccessStatusCode;
+    }
 }

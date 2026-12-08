@@ -5,6 +5,10 @@
 }
 
 <h1>Sepetim</h1>
+@if (TempData["OrderSuccess"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
 @if (TempData["CartError"] is string error)
 {
     <div class="alert alert-danger">@error</div>
@@ -47,6 +51,10 @@ else
     </table>
 
     <p><strong>Sepet toplamı: @(Model.Sum(item => item.LineTotal).ToString("N2")) TL</strong></p>
+    
+    <form asp-controller="Cart" asp-action="Checkout" method="post">
+        <button type="submit" class="btn btn-success">Sipariş Ver</button>
+    </form>
 }
 
 <a asp-controller="Products" asp-action="Index">Ürünlere dön</a>

@@ -45,6 +45,18 @@ public class CartController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Checkout()
+    {
+        if (await cartApiService.CreateOrderAsync())
+            TempData["OrderSuccess"] = "Siparişin oluşturuldu.";
+        else
+            TempData["CartError"] = "Sipariş oluşturulamadı.";
+
+        return RedirectToAction(nameof(Index));
+    }
 
 
 }
