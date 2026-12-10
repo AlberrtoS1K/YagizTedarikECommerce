@@ -1,6 +1,0 @@
-@CafeSalvador.Api_HostAddress = http://localhost:5088
-
-GET {{CafeSalvador.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

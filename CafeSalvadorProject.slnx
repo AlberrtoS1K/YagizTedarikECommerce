@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="CafeSalvador.Api/CafeSalvador.Api.csproj" />
-  <Project Path="CafeSalvador.MVC/CafeSalvador.MVC.csproj" />
-</Solution>

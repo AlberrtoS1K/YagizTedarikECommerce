@@ -1,0 +1,85 @@
+﻿@model YagizTedarik.MVC.Models.ProductListViewVmodel
+
+
+@{
+    ViewData["Title"] = "Urunler";
+}
+<h1>Urunler</h1>
+<div asp-validation-summary="All" class="text-danger"></div>
+
+
+<form asp-controller="Products" asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label asp-for="Query.Search" class="form-label"> Urun ara </label>
+        <input asp-for="Query.Search" type="search" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Query.CategoryId" class="form-label"> Kategori</label>
+        <select asp-for="Query.CategoryId" class="form-select">
+            <option value="">Tum kategoriler</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id"> @category.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Query.MinPrice" class="form-label">Minimum fiyat</label>
+        <input asp-for="Query.MinPrice" type="number" min="0" step="0.01" class="form-control" />
+    </div>
+
+
+    <div class="col-md-3"> <label asp-for="Query.MaxPrice" class="form-label">Maksimum fiyat</label>
+    
+        <input asp-for="Query.MaxPrice" type="number" min=0 step="0.01" class="form-control" />
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Temizle
+        </a>
+    </div>
+</form>
+
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <p>Filtreleri Duzenleyip tekrar deneyiniz.</p>
+}
+else if (Model.Products.Count == 0)
+{
+    <p> Filtrelere Uygun Urun bulunamadi.
+
+    </p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Urun adi</th>
+                <th>Fiyat</th>
+                <th>Stok</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model.Products)
+            {
+                <tr>
+                    <td>
+                        <a asp-asp-controller="Product" asp-action="Details" asp-route-id="@product.Id">
+                            @product.Name
+                        </a>
+                    </td>
+                    <td>@product.Price.ToString("N2")</td>
+                    <td>@product.StockQuantity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+
+

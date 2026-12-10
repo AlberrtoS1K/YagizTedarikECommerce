@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="YagizTedarik.Api/YagizTedarik.Api.csproj" />
+  <Project Path="YagizTedarik.MVC/YagizTedarik.MVC.csproj" />
+</Solution>

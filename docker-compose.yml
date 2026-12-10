@@ -1,13 +1,13 @@
-name: cafesalvador
+name: yagiztedarik
 
 services:
   postgres:
     image: postgres:17
-    container_name: cafesalvador-db
+    container_name: yagiztedarik-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: CAFESALVADOR_DB
-      POSTGRES_USER: CAFE_SALVADOR
+      POSTGRES_DB: YAGIZTEDARIK_DB
+      POSTGRES_USER: YAGIZ_TEDARIK
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"
     ports:
       - "127.0.0.1:5432:5432"
@@ -16,4 +16,4 @@ services:
 
 volumes:
   pgdata:
-    name: cafesalvador-database
+    name: yagiztedarik-database

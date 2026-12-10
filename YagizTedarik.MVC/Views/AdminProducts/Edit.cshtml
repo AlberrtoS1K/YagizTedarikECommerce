@@ -1,0 +1,64 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model YagizTedarik.MVC.Models.ProductUpdateViewModel
+
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+    Layout = "_AdminLayout";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Ürün Düzenle</h3>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Ürün Adı</label>
+                <input asp-for="Name" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea asp-for="Description" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Fiyat</label>
+                <input asp-for="Price" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Stok</label>
+                <input asp-for="StockQuantity" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <select asp-for="CategoryId" class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Categories, "Id", "Name"))">
+                    <option value="">Kategori seçiniz</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Resim URL</label>
+                <input asp-for="ImageUrl" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Değişiklikleri Kaydet
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                İptal
+            </a>
+
+        </form>
+    </div>
+</div>

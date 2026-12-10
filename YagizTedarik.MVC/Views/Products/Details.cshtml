@@ -1,0 +1,32 @@
+﻿@model YagizTedarik.MVC.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+<h1>@Model.Name</h1>
+<p>@Model.Description</p>
+<p><strong>Fiyat:</strong> @Model.Price</p>
+<p><strong>Stok:</strong>@Model.StockQuantity</p>
+
+@if (TempData["CartSuccess"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+@if (TempData["CartError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (Model.StockQuantity > 0)
+{
+    <form asp-controller="Products" asp-action="AddToCart" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-primary">Sepete Ekle</button>
+    </form>
+}
+else
+{
+    <p>Bu ürün stokta yok.</p>
+}
+
+<a asp-controller="Products" asp-action="Index" class="btn btn-primary"> Ürünlere dön</a>
