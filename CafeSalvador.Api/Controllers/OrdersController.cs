@@ -98,4 +98,31 @@ public class OrdersController : ControllerBase
 
         return Ok(orders);
     }
+    [HttpGet("admin")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllOrders()
+    {
+        var orders = await db.Orders
+            .OrderByDescending(order => order.CreatedAtUtc)
+            .Select(order => new
+            {
+                orderId = order.Id,
+                order.UserId,
+                order.CreatedAtUtc,
+                total = order.Items.Sum(item =>
+                    item.UnitPrice * item.Quantity),
+
+                items = order.Items.Select(item => new
+                {
+                    item.ProductId,
+                    item.ProductName,
+                    item.Quantity,
+                    item.UnitPrice,
+                    lineTotal = item.UnitPrice * item.Quantity
+                }).ToList()
+            })
+            .ToListAsync();
+
+        return Ok(orders);
+    }
 }

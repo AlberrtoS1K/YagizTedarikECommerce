@@ -8,16 +8,12 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.WebUtilities;
 namespace CafeSalvador.MVC.Services;
 
-public class ProductApiService : IProductApiService
+public class ProductApiService(
+    HttpClient httpclient,
+    IHttpContextAccessor httpContextAccessor) : IProductApiService
 {
-    private readonly HttpClient _httpclient;
-    private readonly HttpContextAccessor httpContextAccessor;
-
-    public ProductApiService(HttpClient httpclient, HttpContextAccessor httpContextAccessor)
-    {
-        _httpclient = httpclient;
-        this.httpContextAccessor = httpContextAccessor;
-    }
+    private readonly HttpClient _httpclient = httpclient;
+    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
     public async Task<List<ProductViewModel>> GetAllAsync(ProductQueryViewModel querymodel)
     {
@@ -50,7 +46,7 @@ public class ProductApiService : IProductApiService
     }
     public async Task<bool> CreateAsync(ProductCreateViewModel model)
     {
-        var context = httpContextAccessor.HttpContext;
+        var context = _httpContextAccessor.HttpContext;
 
         if (context is null) return false;
 
@@ -67,6 +63,52 @@ public class ProductApiService : IProductApiService
             new AuthenticationHeaderValue("Bearer", token);
 
         request.Content = JsonContent.Create(model);
+
+        using var response = await _httpclient.SendAsync(request);
+
+        return response.IsSuccessStatusCode;
+    }
+    public async Task<bool> UpdateAsync(ProductUpdateViewModel model)
+    {
+        var context = _httpContextAccessor.HttpContext;
+
+        if (context is null) return false;
+
+        var token = await context.GetTokenAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            "access_token");
+
+        if (string.IsNullOrWhiteSpace(token)) return false;
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Put, $"api/products/{model.Id}");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        request.Content = JsonContent.Create(model);
+
+        using var response = await _httpclient.SendAsync(request);
+
+        return response.IsSuccessStatusCode;
+    }
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var context = _httpContextAccessor.HttpContext;
+
+        if (context is null) return false;
+
+        var token = await context.GetTokenAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            "access_token");
+
+        if (string.IsNullOrWhiteSpace(token)) return false;
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete, $"api/products/{id}");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
 
         using var response = await _httpclient.SendAsync(request);
 

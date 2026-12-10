@@ -4,14 +4,34 @@
     ViewData["Title"] = "Ürün Yönetimi";
     Layout = "_AdminLayout";
 }
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
 <div class="card">
+
     <div class="card-header">
         <h3 class="card-title">Ürün Yönetimi</h3>
+
+        <div class="ms-auto">
+            <a asp-controller="AdminProducts" asp-action="Create" class="btn btn-success">
+                + Yeni Ürün Ekle
+            </a>
+        </div>
     </div>
 
     <div class="table-responsive">
         <table class="table card-table table-vcenter">
+
             <thead>
                 <tr>
                     <th>ID</th>
@@ -31,17 +51,26 @@
                         <td>@product.Price.ToString("N2") ₺</td>
                         <td>@product.StockQuantity</td>
                         <td>
-                            <button class="btn btn-primary">
+                            <a asp-controller="AdminProducts" asp-action="Edit" asp-route-id="@product.Id"
+                               class="btn btn-primary">
                                 Düzenle
-                            </button>
+                            </a>
 
-                            <button class="btn btn-danger">
-                                Sil
-                            </button>
+                            <form asp-controller="AdminProducts" asp-action="Delete" asp-route-id="@product.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
+
+                                <button type="submit" class="btn btn-danger">
+                                    Sil
+                                </button>
+
+                            </form>
                         </td>
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
+
 </div>

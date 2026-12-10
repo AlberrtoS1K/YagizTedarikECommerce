@@ -89,5 +89,12 @@ public class AccountController : Controller
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
     }
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = 403;
+        return View();
+    }
 }
+
 

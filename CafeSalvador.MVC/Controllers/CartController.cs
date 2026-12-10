@@ -45,18 +45,33 @@ public class CartController : Controller
 
         return RedirectToAction(nameof(Index));
     }
-    
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Checkout()
+    public async Task<IActionResult> Checkout(bool demoPaymentConfirmed)
     {
+        if (!demoPaymentConfirmed)
+        {
+            TempData["CartError"] = "Demo ödemeyi onaylamalısınız.";
+            return RedirectToAction(nameof(Payment));
+        }
+
         if (await cartApiService.CreateOrderAsync())
-            TempData["OrderSuccess"] = "Siparişin oluşturuldu.";
+            TempData["OrderSuccess"] = "Demo ödeme tamamlandı. Siparişin oluşturuldu.";
         else
             TempData["CartError"] = "Sipariş oluşturulamadı.";
 
         return RedirectToAction(nameof(Index));
     }
+    [HttpGet]
+    public async Task<IActionResult> Payment()
+    {
+        var items = await cartApiService.GetItemsAsync();
 
+        if (items.Count == 0)
+            return RedirectToAction(nameof(Index));
+
+        return View(items);
+    }
 
 }

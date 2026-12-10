@@ -28,7 +28,11 @@ builder.Services.AddHttpClient<ICartApiService, CartApiService>(client =>
     client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
 });
 
-
+builder.Services.AddHttpClient<IOrderApiService, OrderApiService>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["ApiSettings:BaseUrl"]!);
+});
 
 
 

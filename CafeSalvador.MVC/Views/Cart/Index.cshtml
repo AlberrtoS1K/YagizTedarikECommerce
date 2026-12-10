@@ -5,10 +5,12 @@
 }
 
 <h1>Sepetim</h1>
+
 @if (TempData["OrderSuccess"] is string message)
 {
     <div class="alert alert-success">@message</div>
 }
+
 @if (TempData["CartError"] is string error)
 {
     <div class="alert alert-danger">@error</div>
@@ -20,42 +22,68 @@
 }
 else
 {
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Ürün</th>
-                <th>Birim fiyat</th>
-                <th>Adet</th>
-                <th>Tutar</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
                 <tr>
-                    <td>
-                        <form asp-controller="Cart" asp-action="UpdateItem" method="post" class="d-flex gap-2">
-                            <input type="hidden" name="productId" value="@item.ProductId" />
-                            <input type="number" name="quantity" value="@item.Quantity" min="1" required aria-label="Yeni adet"
-                                   class="form-control" style="width: 80px;" />
-                            <button type="submit" class="btn btn-outline-primary">Güncelle</button>
-                        </form>
-                        <form asp-controller="Cart" asp-action="RemoveItem" method="post" class="mt-1">
-                            <input type="hidden" name="productId" value="@item.ProductId" />
-                            <button type="submit" class="btn btn-outline-danger">Kaldır</button>
-                        </form>
-                    </td>
+                    <th>Ürün</th>
+                    <th>Birim fiyat</th>
+                    <th>Adet</th>
+                    <th>Tutar</th>
+                    <th>İşlemler</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
 
-    <p><strong>Sepet toplamı: @(Model.Sum(item => item.LineTotal).ToString("N2")) TL</strong></p>
-    
-    <form asp-controller="Cart" asp-action="Checkout" method="post">
-        <button type="submit" class="btn btn-success">Sipariş Ver</button>
-    </form>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+
+                        <td>@item.UnitPrice.ToString("N2") ₺</td>
+
+                        <td>
+                            <form asp-controller="Cart" asp-action="UpdateItem" method="post" class="d-flex gap-2">
+
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" required
+                                       aria-label="Yeni adet" class="form-control" style="width: 80px;" />
+
+                                <button type="submit" class="btn btn-outline-primary">
+                                    Güncelle
+                                </button>
+                            </form>
+                        </td>
+
+                        <td>@item.LineTotal.ToString("N2") ₺</td>
+
+                        <td>
+                            <form asp-controller="Cart" asp-action="RemoveItem" method="post">
+
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+
+                                <button type="submit" class="btn btn-outline-danger">
+                                    Kaldır
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mt-3">
+        Sepet toplamı:
+        @Model.Sum(item => item.LineTotal).ToString("N2") ₺
+    </h4>
+
+    <a asp-controller="Cart" asp-action="Payment" class="btn btn-success mt-3">
+        Ödemeye Geç
+    </a>
 }
 
-<a asp-controller="Products" asp-action="Index">Ürünlere dön</a>
-
+<a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary mt-3">
+    Ürünlere Dön
+</a>

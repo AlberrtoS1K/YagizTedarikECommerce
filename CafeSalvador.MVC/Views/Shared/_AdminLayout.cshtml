@@ -15,11 +15,32 @@
 
         <header class="navbar navbar-expand-md">
             <div class="container-xl">
+
                 <h1 class="navbar-brand">
                     Yağız Tedarik | Admin Panel
                 </h1>
+
+                <div class="ms-auto d-flex align-items-center gap-3">
+
+                    <span>
+                        Admin | @User.Identity?.Name
+                    </span>
+
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                        Mağazaya Dön
+                    </a>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+
+                        <button type="submit" class="btn btn-danger">
+                            Çıkış Yap
+                        </button>
+
+                    </form>
+
+                </div>
             </div>
-        </header>
+        </header>   
 
         <div class="navbar navbar-expand-md">
             <div class="container-xl">
@@ -38,13 +59,13 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" asp-controller="AdminCategories" asp-action="Index">
                             Kategoriler
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" asp-controller="AdminOrders" asp-action="Index">
                             Siparişler
                         </a>
                     </li>
