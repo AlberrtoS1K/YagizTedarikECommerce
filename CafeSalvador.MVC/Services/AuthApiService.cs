@@ -3,6 +3,7 @@ using CafeSalvador.MVC.Models;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
 namespace CafeSalvador.MVC.Services;
 
 public class AuthApiService : IAuthApiService
@@ -45,6 +46,24 @@ public class AuthApiService : IAuthApiService
             return false;
         }
         response.EnsureSuccessStatusCode();
+        return true;
+    }
+
+    public async Task<bool> IsAdminAsync(string token)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get, "api/admin/check");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await httpClient.SendAsync(request);
+
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+            return false;
+
+        response.EnsureSuccessStatusCode();
+
         return true;
     }
 }

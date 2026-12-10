@@ -1,5 +1,6 @@
 using CafeSalvador.Api.Models;
 using CafeSalvador.Api.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -35,6 +36,7 @@ namespace CafeSalvador.Api.Controllers
             return Ok(category);
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add([FromBody] Category category)
         {
             await repository.AddAsync(category);
@@ -46,6 +48,7 @@ namespace CafeSalvador.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] Category category)
         {
             var existingCategory = await repository.GetByIdAsync(id);
@@ -58,6 +61,7 @@ namespace CafeSalvador.Api.Controllers
             return NoContent();
         }
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id, [FromServices] IGenericRepository<Product> prorepository)
         {
             var category = await repository.GetByIdAsync(id);
@@ -78,5 +82,6 @@ namespace CafeSalvador.Api.Controllers
 
 
     }
+    
 }
 

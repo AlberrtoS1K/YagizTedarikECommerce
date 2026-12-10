@@ -2,6 +2,7 @@ using CafeSalvador.Api.Dtos;
 using CafeSalvador.Api.Models;
 using CafeSalvador.Api.Models.Data;
 using CafeSalvador.Api.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -107,6 +108,7 @@ namespace CafeSalvador.Api.Controllers
             return Ok(response);
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add([FromBody] ProductCreateDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
@@ -164,6 +166,7 @@ namespace CafeSalvador.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductUpdateDto updateDto)
         {
             var existingProduct = await prorepository.GetByIdAsync(id);
@@ -205,6 +208,7 @@ namespace CafeSalvador.Api.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var product = await prorepository.GetByIdAsync(id);
@@ -217,5 +221,8 @@ namespace CafeSalvador.Api.Controllers
             return NoContent();
         }
 
+    
     }
+    
+
 }

@@ -61,10 +61,16 @@ public class AccountController : Controller
             return View(model);
         }
 
+        var isAdmin = await authApiService.IsAdminAsync(token);
+
+        var claims = new List<Claim>
+        {
+             new Claim(ClaimTypes.Name, model.Email.Trim()),
+             new Claim(ClaimTypes.Role, isAdmin ? "Admin" : "Customer")
+         };
+
         var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
-        var identity = new ClaimsIdentity(
-            new[] { new Claim(ClaimTypes.Name, model.Email.Trim()) },
-            scheme);
+        var identity = new ClaimsIdentity(claims, scheme);
 
         var properties = new AuthenticationProperties();
         properties.StoreTokens(new[]

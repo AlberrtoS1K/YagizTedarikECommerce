@@ -1,17 +1,22 @@
 using System;
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using CafeSalvador.MVC.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.WebUtilities;
 namespace CafeSalvador.MVC.Services;
 
 public class ProductApiService : IProductApiService
 {
     private readonly HttpClient _httpclient;
+    private readonly HttpContextAccessor httpContextAccessor;
 
-    public ProductApiService(HttpClient httpclient)
+    public ProductApiService(HttpClient httpclient, HttpContextAccessor httpContextAccessor)
     {
         _httpclient = httpclient;
+        this.httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<List<ProductViewModel>> GetAllAsync(ProductQueryViewModel querymodel)
@@ -43,5 +48,30 @@ public class ProductApiService : IProductApiService
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<ProductViewModel>();
     }
+    public async Task<bool> CreateAsync(ProductCreateViewModel model)
+    {
+        var context = httpContextAccessor.HttpContext;
+
+        if (context is null) return false;
+
+        var token = await context.GetTokenAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            "access_token");
+
+        if (string.IsNullOrWhiteSpace(token)) return false;
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post, "api/products");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        request.Content = JsonContent.Create(model);
+
+        using var response = await _httpclient.SendAsync(request);
+
+        return response.IsSuccessStatusCode;
+    }
 }
+
 
